@@ -1,0 +1,12 @@
+// src/routes/designation.routes.js
+import { Router } from "express";
+import {
+  createDesignation,
+  getDesignations,
+} from "../controllers/designation.controller.js";
+
+const router = Router();
+router.post("/", createDesignation);
+router.get("/", getDesignations);
+
+export default router;
