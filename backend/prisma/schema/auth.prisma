@@ -1,0 +1,30 @@
+model Role {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String
+  permissions Json     @default("{}") // e.g., { "payroll": ["read", "create"] }
+  createdAt   DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  users  User[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model User {
+  id           String   @id @default(uuid())
+  tenantId     String
+  email        String
+  passwordHash String
+  roleId       String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  role     Role      @relation(fields: [roleId], references: [id])
+  employee Employee?
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+}

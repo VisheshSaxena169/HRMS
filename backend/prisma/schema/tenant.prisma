@@ -1,0 +1,26 @@
+enum SubscriptionInterval {
+  MONTHLY
+  YEARLY
+  LIFETIME
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+model Tenant {
+  id                 String               @id @default(uuid())
+  name               String
+  subdomain          String               @unique
+  subscriptionStatus SubscriptionStatus   @default(ACTIVE)
+  planInterval       SubscriptionInterval @default(MONTHLY)
+  activeModules      Json                 @default("[\"core_hr\"]") // e.g., ["core_hr", "payroll", "ats"]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  roles     Role[]
+  users     User[]
+  employees Employee[]
+}

@@ -1,0 +1,19 @@
+model Employee {
+  id           String   @id @default(uuid())
+  tenantId     String
+  userId       String   @unique
+  employeeCode String
+  firstName    String
+  lastName     String
+  department   String?
+  managerId    String?
+  createdAt    DateTime @default(now())
+
+  tenant  Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  manager Employee?  @relation("ManagerToSubordinates", fields: [managerId], references: [id])
+  reports Employee[] @relation("ManagerToSubordinates")
+
+  @@unique([tenantId, employeeCode])
+  @@index([tenantId])
+}
