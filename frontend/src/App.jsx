@@ -5,13 +5,28 @@ import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import OrgSetupPage from "./pages/OrgSetupPage";
 import EmployeesPage from "./pages/EmployeesPage";
+import LandingPage from "./pages/LandingPages";
+import PricingPage from "./pages/PricingPage";
+import CheckoutPage from "./pages/CheckoutPage";
+import BillingPage from "./pages/BillingPage";
+import AttendancePage from "./pages/AttendancePage";
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/billing" 
+          element={
+          <ProtectedRoute>
+            <BillingPage/>
+            </ProtectedRoute>
+          }
+           />
           <Route
             path="/dashboard"
             element={
@@ -33,6 +48,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <EmployeesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/attendance"
+            element={
+              <ProtectedRoute>
+                <AttendancePage />
               </ProtectedRoute>
             }
           />

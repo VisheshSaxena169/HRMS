@@ -26,6 +26,7 @@ const safeEmployeeSelect = {
 };
 
 export async function createEmployee(req, res, next) {
+  
   try {
     const {
       employeeCode,
@@ -58,6 +59,22 @@ export async function createEmployee(req, res, next) {
           "employeeCode, firstName, lastName, email, password, organizationId, departmentId, designationId, roleId, and dateOfJoining are required",
       });
     }
+    const [subscription, currentEmployeeCount] = await Promise.all([
+  prisma.subscription.findUnique({
+    where: { organizationId },
+    include: { plan: true },
+  }),
+  prisma.employee.count({
+    where: { organizationId, status: { not: "TERMINATED" } },
+  }),
+]);
+
+if (subscription?.plan && currentEmployeeCount >= subscription.plan.maxEmployees) {
+  return res.status(403).json({
+    success: false,
+    message: `Employee limit (${subscription.plan.maxEmployees}) reached for the ${subscription.plan.name} plan. Please upgrade to add more employees.`,
+  });
+}
 
     const passwordHash = await bcrypt.hash(password, 10);
 

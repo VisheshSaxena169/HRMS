@@ -8,6 +8,8 @@ import designationRoutes from "./routes/designation.routes.js";
 import employeeRoutes from "./routes/employee.routes.js";
 import { protect, authorizeRoles } from "./middleware/auth.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
+import billingRoutes from "./routes/billing.routes.js";
+import attendanceRoutes from "./routes/attendance.route.js";
 
 const app = express();
 
@@ -19,12 +21,15 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/billing", billingRoutes);
 app.use("/api/organizations", orgRoutes);
 // Example: protect role, department, designation, and employee creation
 app.use("/api/roles", protect, authorizeRoles("ADMIN", "HR"), roleRoutes);
 app.use("/api/departments", protect, departmentRoutes);
 app.use("/api/designations", protect, designationRoutes);
 app.use("/api/employees", protect, employeeRoutes); 
+app.use("/api/attendance", attendanceRoutes);
+
 
 app.use(errorHandler);
 

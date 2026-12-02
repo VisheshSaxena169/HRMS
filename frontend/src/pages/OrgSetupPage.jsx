@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import Layout from "../components/Layout";
+import { OfficeGeofenceCard } from "../components/OfficeGeofenceCard";
 
 export default function OrgSetupPage() {
   const { user } = useAuth();
@@ -223,6 +224,7 @@ export default function OrgSetupPage() {
             </ul>
           </section>
         </div>
+   <OfficeGeofenceCard />     
       </div>
     </Layout>
   );

@@ -34,10 +34,17 @@ export default function Layout({ children }) {
                 Employees
               </NavLink>
               {canManageOrg && (
-                <NavLink to="/org-setup" className={navClass}>
+                <>  <NavLink to="/org-setup" className={navClass}>
                   Org & Roles
                 </NavLink>
+                <NavLink to="/billing" className={navClass}>
+                    Billing
+                  </NavLink>
+                  </>
               )}
+              <NavLink to="/attendance" className={navClass}>
+               Attendance
+              </NavLink>
             </nav>
           </div>
 

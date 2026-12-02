@@ -42,12 +42,57 @@ export async function createOrganization(req, res, next) {
 
 export async function getOrganizations(req, res, next) {
   try {
+    const where = req.user?.organizationId ? { id: req.user.organizationId } : {};
+
     const orgs = await prisma.organization.findMany({
+      where,
       include: { departments: true, roles: true },
       orderBy: { createdAt: "desc" },
     });
 
     return res.status(200).json({ success: true, data: orgs });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateOfficeLocation(req, res, next) {
+  try {
+    const organizationId = req.user.organizationId;
+    const {
+      officeLatitude,
+      officeLongitude,
+      geofenceRadiusMeters = 500,
+    } = req.body;
+
+    const lat = Number(officeLatitude);
+    const lng = Number(officeLongitude);
+    const radius = Number(geofenceRadiusMeters) || 500;
+
+    if (
+      Number.isNaN(lat) ||
+      Number.isNaN(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid officeLatitude and officeLongitude are required.",
+      });
+    }
+
+    const updatedOrg = await prisma.organization.update({
+      where: { id: organizationId },
+      data: {
+        officeLatitude: lat,
+        officeLongitude: lng,
+        geofenceRadiusMeters: radius,
+      },
+    });
+
+    return res.status(200).json({ success: true, data: updatedOrg });
   } catch (err) {
     next(err);
   }
