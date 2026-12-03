@@ -68,7 +68,7 @@ function sanitizePermissions(rawPermissions) {
     ...new Set(
       rawPermissions
         .map((item) => String(item).trim().toUpperCase())
-        .filter(Boolean)
+        .filter((perm) => perm && !perm.startsWith("ORGANIZATION:"))
     ),
   ];
 
