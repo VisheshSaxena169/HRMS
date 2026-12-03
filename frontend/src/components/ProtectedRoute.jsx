@@ -1,7 +1,8 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { hasAnyPermission } from "../utils/permissions";
 
-export default function ProtectedRoute({ children }) {
+export default function ProtectedRoute({ children, anyOf }) {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -14,6 +15,10 @@ export default function ProtectedRoute({ children }) {
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (Array.isArray(anyOf) && anyOf.length > 0 && !hasAnyPermission(user, anyOf)) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return children;

@@ -60,6 +60,7 @@ model Role {
   name           String // e.g., "HR Manager", "Team Lead", "Payroll Specialist"
   code           String // e.g., "HR_MANAGER", "TEAM_LEAD", "PAYROLL_SPECIALIST"
   description    String?
+  permissions    Json         @default("[]")
   isSystem       Boolean      @default(false) // true for default/protected roles if needed
   employees      Employee[]
   createdAt      DateTime     @default(now())
@@ -105,7 +106,8 @@ model Employee {
   managerId      String?
   manager        Employee?        @relation("EmployeeManager", fields: [managerId], references: [id])
   directReports  Employee[]       @relation("EmployeeManager")
-  attendances    Attendance[]
+  attendances         Attendance[]
+  attendanceAuditLogs AttendanceAuditLog[]
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
 
@@ -205,9 +207,27 @@ model Attendance {
   totalMinutes           Int?
   status                 AttendanceStatus @default(PRESENT)
   remarks                String?
+  auditLogs              AttendanceAuditLog[]
   createdAt              DateTime         @default(now())
   updatedAt              DateTime         @updatedAt
 
   @@unique([employeeId, date])
   @@index([organizationId, date])
+}
+
+
+model AttendanceAuditLog {
+  id             String     @id @default(cuid())
+  organizationId String
+  attendanceId   String
+  attendance     Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+  editedById     String
+  editedBy       Employee   @relation(fields: [editedById], references: [id])
+  previousValues Json
+  newValues      Json
+  reason         String
+  createdAt      DateTime   @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([attendanceId])
 }

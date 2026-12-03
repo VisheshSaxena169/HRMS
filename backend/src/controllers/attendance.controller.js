@@ -237,3 +237,237 @@ export async function getOrgAttendance(req, res, next) {
     next(err);
   }
 }
+
+export async function updateEmployeeAttendance(req, res, next) {
+  try {
+    const { id } = req.params;
+    const { checkIn, checkOut, status, remarks, reason } = req.body;
+    const editorId = req.user.id;
+    const organizationId = req.user.organizationId;
+
+    if (!reason || !String(reason).trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "A reason is required when editing an employee's attendance.",
+      });
+    }
+
+    const existing = await prisma.attendance.findUnique({
+      where: { id },
+      include: {
+        employee: {
+          select: {
+            id: true,
+            employeeCode: true,
+            firstName: true,
+            lastName: true,
+            department: { select: { name: true } },
+            designation: { select: { title: true } },
+          },
+        },
+      },
+    });
+
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Attendance record not found.",
+      });
+    }
+
+    if (organizationId && existing.organizationId !== organizationId) {
+      return res.status(403).json({
+        success: false,
+        message: "Cannot edit attendance outside your organization.",
+      });
+    }
+
+    if (existing.employeeId === editorId) {
+      return res.status(403).json({
+        success: false,
+        message: "You cannot edit your own attendance record.",
+      });
+    }
+
+    const nextCheckIn =
+      checkIn !== undefined
+        ? checkIn
+          ? new Date(checkIn)
+          : null
+        : existing.checkIn;
+
+    const nextCheckOut =
+      checkOut !== undefined
+        ? checkOut
+          ? new Date(checkOut)
+          : null
+        : existing.checkOut;
+
+    if (
+      nextCheckIn &&
+      Number.isNaN(new Date(nextCheckIn).getTime())
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid checkIn timestamp.",
+      });
+    }
+
+    if (
+      nextCheckOut &&
+      Number.isNaN(new Date(nextCheckOut).getTime())
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid checkOut timestamp.",
+      });
+    }
+
+    let nextTotalMinutes = existing.totalMinutes;
+    if (nextCheckIn && nextCheckOut) {
+      const diffMins = Math.round(
+        (new Date(nextCheckOut).getTime() - new Date(nextCheckIn).getTime()) /
+          60000
+      );
+      if (diffMins < 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Check-out time cannot be earlier than check-in time.",
+        });
+      }
+      nextTotalMinutes = Math.max(1, diffMins);
+    } else if (checkIn !== undefined || checkOut !== undefined) {
+      nextTotalMinutes = null;
+    }
+
+    const nextStatus = status !== undefined ? status : existing.status;
+    const nextRemarks = remarks !== undefined ? remarks?.trim() || null : existing.remarks;
+
+    const previousValues = {
+      checkIn: existing.checkIn,
+      checkOut: existing.checkOut,
+      totalMinutes: existing.totalMinutes,
+      status: existing.status,
+      remarks: existing.remarks,
+    };
+
+    const newValues = {
+      checkIn: nextCheckIn,
+      checkOut: nextCheckOut,
+      totalMinutes: nextTotalMinutes,
+      status: nextStatus,
+      remarks: nextRemarks,
+    };
+
+    const result = await prisma.$transaction(async (tx) => {
+      const updatedRecord = await tx.attendance.update({
+        where: { id },
+        data: {
+          checkIn: nextCheckIn,
+          checkOut: nextCheckOut,
+          totalMinutes: nextTotalMinutes,
+          status: nextStatus,
+          remarks: nextRemarks,
+        },
+        include: {
+          employee: {
+            select: {
+              id: true,
+              employeeCode: true,
+              firstName: true,
+              lastName: true,
+              department: { select: { name: true } },
+              designation: { select: { title: true } },
+            },
+          },
+        },
+      });
+
+      const auditLog = await tx.attendanceAuditLog.create({
+        data: {
+          organizationId: existing.organizationId,
+          attendanceId: id,
+          editedById: editorId,
+          previousValues,
+          newValues,
+          reason: String(reason).trim(),
+        },
+        include: {
+          editedBy: {
+            select: {
+              id: true,
+              employeeCode: true,
+              firstName: true,
+              lastName: true,
+            },
+          },
+        },
+      });
+
+      return { updatedRecord, auditLog };
+    });
+
+    return res.status(200).json({
+      success: true,
+      data: result.updatedRecord,
+      auditLog: result.auditLog,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getAttendanceLogs(req, res, next) {
+  try {
+    const { organizationId } = req.user;
+    const { attendanceId, date } = req.query;
+
+    const where = {
+      organizationId,
+      ...(attendanceId ? { attendanceId: String(attendanceId) } : {}),
+      ...(date
+        ? {
+            attendance: {
+              is: {
+                date: new Date(`${String(date)}T00:00:00.000Z`),
+              },
+            },
+          }
+        : {}),
+    };
+
+    const logs = await prisma.attendanceAuditLog.findMany({
+      where,
+      include: {
+        editedBy: {
+          select: {
+            id: true,
+            employeeCode: true,
+            firstName: true,
+            lastName: true,
+          },
+        },
+        attendance: {
+          select: {
+            id: true,
+            date: true,
+            employee: {
+              select: {
+                id: true,
+                employeeCode: true,
+                firstName: true,
+                lastName: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+
+    return res.status(200).json({ success: true, data: logs });
+  } catch (err) {
+    next(err);
+  }
+}

@@ -24,7 +24,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/billing", billingRoutes);
 app.use("/api/organizations", orgRoutes);
 // Example: protect role, department, designation, and employee creation
-app.use("/api/roles", protect, authorizeRoles("ADMIN", "HR"), roleRoutes);
+app.use("/api/roles", protect, roleRoutes);
 app.use("/api/departments", protect, departmentRoutes);
 app.use("/api/designations", protect, designationRoutes);
 app.use("/api/employees", protect, employeeRoutes); 

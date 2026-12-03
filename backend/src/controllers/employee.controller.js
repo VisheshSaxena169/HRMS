@@ -25,6 +25,8 @@ const safeEmployeeSelect = {
   createdAt: true,
 };
 
+
+
 export async function createEmployee(req, res, next) {
   
   try {
@@ -116,6 +118,95 @@ export async function getEmployees(req, res, next) {
     });
 
     return res.status(200).json({ success: true, data: employees });
+  } catch (err) {
+    next(err);
+  }
+}
+
+
+export async function updateEmployee(req, res, next) {
+  try {
+    const { id } = req.params;
+    const {
+      firstName,
+      lastName,
+      departmentId,
+      designationId,
+      roleId,
+      managerId,
+      status,
+      dateOfExit,
+    } = req.body;
+
+    const existing = await prisma.employee.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Employee not found",
+      });
+    }
+
+    if (
+      req.user?.organizationId &&
+      existing.organizationId !== req.user.organizationId
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Cannot update an employee outside your organization",
+      });
+    }
+
+    const updated = await prisma.employee.update({
+      where: { id },
+      data: {
+        ...(firstName !== undefined ? { firstName: firstName.trim() } : {}),
+        ...(lastName !== undefined ? { lastName: lastName.trim() } : {}),
+        ...(departmentId !== undefined ? { departmentId } : {}),
+        ...(designationId !== undefined ? { designationId } : {}),
+        ...(roleId !== undefined ? { roleId } : {}),
+        ...(managerId !== undefined ? { managerId: managerId || null } : {}),
+        ...(status !== undefined ? { status } : {}),
+        ...(dateOfExit !== undefined
+          ? { dateOfExit: dateOfExit ? new Date(dateOfExit) : null }
+          : {}),
+      },
+      select: safeEmployeeSelect,
+    });
+
+    return res.status(200).json({ success: true, data: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteEmployee(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    const existing = await prisma.employee.findUnique({ where: { id } });
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Employee not found",
+      });
+    }
+
+    if (
+      req.user?.organizationId &&
+      existing.organizationId !== req.user.organizationId
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "Cannot delete an employee outside your organization",
+      });
+    }
+
+    await prisma.employee.delete({ where: { id } });
+
+    return res.status(200).json({
+      success: true,
+      message: "Employee deleted successfully",
+    });
   } catch (err) {
     next(err);
   }

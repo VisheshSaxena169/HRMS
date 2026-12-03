@@ -22,7 +22,14 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/billing" 
           element={
-          <ProtectedRoute>
+          <ProtectedRoute
+          anyOf={[
+        ["BILLING", "READ"],
+        ["BILLING", "CREATE"],
+        ["BILLING", "UPDATE"],
+        ["BILLING", "DELETE"],
+      ]}
+          >
             <BillingPage/>
             </ProtectedRoute>
           }
@@ -38,7 +45,24 @@ export default function App() {
           <Route
             path="/org-setup"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute
+              anyOf={[
+        ["DEPARTMENTS", "READ"],
+        ["DEPARTMENTS", "CREATE"],
+        ["DEPARTMENTS", "UPDATE"],
+        ["DEPARTMENTS", "DELETE"],
+        ["DESIGNATIONS", "READ"],
+        ["DESIGNATIONS", "CREATE"],
+        ["DESIGNATIONS", "UPDATE"],
+        ["DESIGNATIONS", "DELETE"],
+        ["ROLES", "READ"],
+        ["ROLES", "CREATE"],
+        ["ROLES", "UPDATE"],
+        ["ROLES", "DELETE"],
+        ["ORGANIZATION", "READ"],
+        ["ORGANIZATION", "UPDATE"],
+      ]}
+              >
                 <OrgSetupPage />
               </ProtectedRoute>
             }
@@ -54,7 +78,14 @@ export default function App() {
           <Route
             path="/attendance"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute 
+              anyOf={[
+        ["EMPLOYEES", "READ"],
+        ["EMPLOYEES", "CREATE"],
+        ["EMPLOYEES", "UPDATE"],
+        ["EMPLOYEES", "DELETE"],
+      ]}
+              >
                 <AttendancePage />
               </ProtectedRoute>
             }

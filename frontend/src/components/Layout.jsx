@@ -1,9 +1,39 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { hasAnyPermission } from "../utils/permissions";
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
-  const canManageOrg = ["ADMIN", "HR"].includes(user?.role?.code);
+
+  const canSeeEmployees = hasAnyPermission(user, [
+    ["EMPLOYEES", "READ"],
+    ["EMPLOYEES", "CREATE"],
+    ["EMPLOYEES", "UPDATE"],
+    ["EMPLOYEES", "DELETE"],
+  ]);
+
+  const canSeeOrgSetup = hasAnyPermission(user, [
+    ["DEPARTMENTS", "READ"],
+    ["DEPARTMENTS", "CREATE"],
+    ["DEPARTMENTS", "UPDATE"],
+    ["DEPARTMENTS", "DELETE"],
+    ["DESIGNATIONS", "READ"],
+    ["DESIGNATIONS", "CREATE"],
+    ["DESIGNATIONS", "UPDATE"],
+    ["DESIGNATIONS", "DELETE"],
+    ["ROLES", "READ"],
+    ["ROLES", "CREATE"],
+    ["ROLES", "UPDATE"],
+    ["ROLES", "DELETE"],
+    
+  ]);
+
+  const canSeeBilling = hasAnyPermission(user, [
+    ["BILLING", "READ"],
+    ["BILLING", "CREATE"],
+    ["BILLING", "UPDATE"],
+    ["BILLING", "DELETE"],
+  ]);
 
   const navClass = ({ isActive }) =>
     `px-3 py-1.5 rounded-lg text-sm transition ${
@@ -30,20 +60,27 @@ export default function Layout({ children }) {
               <NavLink to="/dashboard" className={navClass}>
                 Dashboard
               </NavLink>
-              <NavLink to="/employees" className={navClass}>
-                Employees
-              </NavLink>
-              {canManageOrg && (
-                <>  <NavLink to="/org-setup" className={navClass}>
+
+              {canSeeEmployees && (
+                <NavLink to="/employees" className={navClass}>
+                  Employees
+                </NavLink>
+              )}
+
+              {canSeeOrgSetup && (
+                <NavLink to="/org-setup" className={navClass}>
                   Org & Roles
                 </NavLink>
-                <NavLink to="/billing" className={navClass}>
-                    Billing
-                  </NavLink>
-                  </>
               )}
+
+              {canSeeBilling && (
+                <NavLink to="/billing" className={navClass}>
+                  Billing
+                </NavLink>
+              )}
+
               <NavLink to="/attendance" className={navClass}>
-               Attendance
+                Attendance
               </NavLink>
             </nav>
           </div>

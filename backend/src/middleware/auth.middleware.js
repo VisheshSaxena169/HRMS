@@ -1,6 +1,11 @@
 import jwt from "jsonwebtoken";
 import prisma from "../config/prisma.js";
 
+function normalizePermissions(rawPermissions) {
+  if (!Array.isArray(rawPermissions)) return [];
+  return rawPermissions.map((item) => String(item).trim().toUpperCase());
+}
+
 export async function protect(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
@@ -27,7 +32,14 @@ export async function protect(req, res, next) {
         departmentId: true,
         designationId: true,
         roleId: true,
-        role: { select: { id: true, name: true, code: true } },
+        role: {
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            permissions: true,
+          },
+        },
       },
     });
 
@@ -38,7 +50,11 @@ export async function protect(req, res, next) {
       });
     }
 
-    req.user = employee;
+    req.user = {
+      ...employee,
+      permissions: normalizePermissions(employee.role?.permissions),
+    };
+
     next();
   } catch (err) {
     return res.status(401).json({
@@ -57,6 +73,38 @@ export function authorizeRoles(...allowedCodes) {
         message: "You do not have permission to perform this action",
       });
     }
+    next();
+  };
+}
+
+export function authorizePermission(moduleName, action) {
+  const requiredPermission = `${String(moduleName).trim().toUpperCase()}:${String(
+    action
+  )
+    .trim()
+    .toUpperCase()}`;
+
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    // Tenant ADMIN retains full access; all other roles are checked against role.permissions
+    if (req.user.role?.code === "ADMIN") {
+      return next();
+    }
+
+    const userPermissions = req.user.permissions || [];
+    if (!userPermissions.includes(requiredPermission)) {
+      return res.status(403).json({
+        success: false,
+        message: `Forbidden: missing ${requiredPermission} permission`,
+      });
+    }
+
     next();
   };
 }
