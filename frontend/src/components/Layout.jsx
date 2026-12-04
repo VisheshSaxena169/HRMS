@@ -35,6 +35,13 @@ export default function Layout({ children }) {
     ["BILLING", "DELETE"],
   ]);
 
+  const canSeePolicies = hasAnyPermission(user, [
+  ["POLICIES", "READ"],
+  ["POLICIES", "CREATE"],
+  ["POLICIES", "UPDATE"],
+  ["POLICIES", "DELETE"],
+]);
+
   const navClass = ({ isActive }) =>
     `px-3 py-1.5 rounded-lg text-sm transition ${
       isActive
@@ -77,6 +84,12 @@ export default function Layout({ children }) {
                 <NavLink to="/billing" className={navClass}>
                   Billing
                 </NavLink>
+              )}
+
+              {canSeePolicies && (
+               <NavLink to="/policies" className={navClass}>
+                  Policies
+               </NavLink>
               )}
 
               <NavLink to="/attendance" className={navClass}>

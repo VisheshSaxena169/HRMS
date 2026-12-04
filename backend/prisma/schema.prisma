@@ -25,6 +25,7 @@ model Organization {
   roles                Role[]
   employees            Employee[]
   attendances          Attendance[]
+  policies             Policy[]
   subscription         Subscription?
   transactions         PaymentTransaction[]
   createdAt            DateTime             @default(now())
@@ -230,4 +231,28 @@ model AttendanceAuditLog {
 
   @@index([organizationId, createdAt])
   @@index([attendanceId])
+}
+
+
+
+enum PolicyCategory {
+  WEEKLY_OFF
+  ATTENDANCE
+  LEAVE
+  GENERAL
+}
+
+model Policy {
+  id             String         @id @default(cuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  category       PolicyCategory @default(GENERAL)
+  description    String?
+  config         Json           @default("{}")
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([organizationId, category])
 }

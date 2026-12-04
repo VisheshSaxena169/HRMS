@@ -10,6 +10,7 @@ import PricingPage from "./pages/PricingPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import BillingPage from "./pages/BillingPage";
 import AttendancePage from "./pages/AttendancePage";
+import PoliciesPage from "./pages/PoliciesPage";
 
 export default function App() {
   return (
@@ -20,20 +21,20 @@ export default function App() {
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/billing" 
-          element={
-          <ProtectedRoute
-          anyOf={[
-        ["BILLING", "READ"],
-        ["BILLING", "CREATE"],
-        ["BILLING", "UPDATE"],
-        ["BILLING", "DELETE"],
-      ]}
-          >
-            <BillingPage/>
-            </ProtectedRoute>
-          }
-           />
+          <Route path="/billing"
+            element={
+              <ProtectedRoute
+                anyOf={[
+                  ["BILLING", "READ"],
+                  ["BILLING", "CREATE"],
+                  ["BILLING", "UPDATE"],
+                  ["BILLING", "DELETE"],
+                ]}
+              >
+                <BillingPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/dashboard"
             element={
@@ -46,22 +47,22 @@ export default function App() {
             path="/org-setup"
             element={
               <ProtectedRoute
-              anyOf={[
-        ["DEPARTMENTS", "READ"],
-        ["DEPARTMENTS", "CREATE"],
-        ["DEPARTMENTS", "UPDATE"],
-        ["DEPARTMENTS", "DELETE"],
-        ["DESIGNATIONS", "READ"],
-        ["DESIGNATIONS", "CREATE"],
-        ["DESIGNATIONS", "UPDATE"],
-        ["DESIGNATIONS", "DELETE"],
-        ["ROLES", "READ"],
-        ["ROLES", "CREATE"],
-        ["ROLES", "UPDATE"],
-        ["ROLES", "DELETE"],
-        ["ORGANIZATION", "READ"],
-        ["ORGANIZATION", "UPDATE"],
-      ]}
+                anyOf={[
+                  ["DEPARTMENTS", "READ"],
+                  ["DEPARTMENTS", "CREATE"],
+                  ["DEPARTMENTS", "UPDATE"],
+                  ["DEPARTMENTS", "DELETE"],
+                  ["DESIGNATIONS", "READ"],
+                  ["DESIGNATIONS", "CREATE"],
+                  ["DESIGNATIONS", "UPDATE"],
+                  ["DESIGNATIONS", "DELETE"],
+                  ["ROLES", "READ"],
+                  ["ROLES", "CREATE"],
+                  ["ROLES", "UPDATE"],
+                  ["ROLES", "DELETE"],
+                  ["ORGANIZATION", "READ"],
+                  ["ORGANIZATION", "UPDATE"],
+                ]}
               >
                 <OrgSetupPage />
               </ProtectedRoute>
@@ -78,15 +79,30 @@ export default function App() {
           <Route
             path="/attendance"
             element={
-              <ProtectedRoute 
-              anyOf={[
-        ["EMPLOYEES", "READ"],
-        ["EMPLOYEES", "CREATE"],
-        ["EMPLOYEES", "UPDATE"],
-        ["EMPLOYEES", "DELETE"],
-      ]}
+              <ProtectedRoute
+                anyOf={[
+                  ["EMPLOYEES", "READ"],
+                  ["EMPLOYEES", "CREATE"],
+                  ["EMPLOYEES", "UPDATE"],
+                  ["EMPLOYEES", "DELETE"],
+                ]}
               >
                 <AttendancePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/policies"
+            element={
+              <ProtectedRoute
+                anyOf={[
+                  ["POLICIES", "READ"],
+                  ["POLICIES", "CREATE"],
+                  ["POLICIES", "UPDATE"],
+                  ["POLICIES", "DELETE"],
+                ]}
+              >
+                <PoliciesPage />
               </ProtectedRoute>
             }
           />

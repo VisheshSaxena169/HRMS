@@ -10,6 +10,7 @@ import { protect, authorizeRoles } from "./middleware/auth.middleware.js";
 import { errorHandler } from "./middleware/error.middleware.js";
 import billingRoutes from "./routes/billing.routes.js";
 import attendanceRoutes from "./routes/attendance.route.js";
+import policyRoutes from "./routes/policy.routes.js";
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use("/api/departments", protect, departmentRoutes);
 app.use("/api/designations", protect, designationRoutes);
 app.use("/api/employees", protect, employeeRoutes); 
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/policies", protect, policyRoutes);
 
 
 app.use(errorHandler);
